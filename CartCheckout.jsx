@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useCart } from "./CartContext.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 import {
   STORE_NAME,
   BUSINESS_EMAIL,
@@ -77,8 +78,7 @@ function formatNaira(amount) {
 }
 
 export default function CartCheckoutPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { cart, cartCount, updateQty, removeItem, clearCart, saveOrder, updateOrderStatus } = useCart();
+  const { cart, updateQty, removeItem, clearCart, saveOrder, updateOrderStatus } = useCart();
   const [fulfillment, setFulfillment] = useState(() => {
     try {
       return sessionStorage.getItem("tph_checkout_fulfillment") || "delivery";
@@ -919,7 +919,7 @@ export default function CartCheckoutPage() {
 
         <div className="max-w-xl mx-auto">
           {/* Back button to return to cart & modify items */}
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <button
               type="button"
               onClick={() => {
@@ -928,12 +928,12 @@ export default function CartCheckoutPage() {
               }}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6E1E2B] hover:text-[#201D1B] transition-colors py-1.5 px-3 rounded-sm bg-white border border-[#E4DED2] shadow-xs cursor-pointer"
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+              <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
               </svg>
-              <span>← Back to Cart / Add More Items</span>
+              <span>Back to Cart / Edit Items</span>
             </button>
-            <a href="#shop" className="text-xs text-[#4A4642] hover:text-[#6E1E2B] underline">
+            <a href="#shop" className="text-xs text-[#4A4642] hover:text-[#6E1E2B] underline whitespace-nowrap">
               + Browse Shop More
             </a>
           </div>
@@ -1476,53 +1476,7 @@ export default function CartCheckoutPage() {
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-50" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a href="#" className="font-display text-xl tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2.5">
-            <img
-              src={brandLogo}
-              alt={STORE_NAME}
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>{STORE_NAME}</span>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm hover:opacity-70 transition-opacity">
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#cart"
-              className="text-sm px-4 py-2 rounded-sm text-white font-medium"
-              style={{ backgroundColor: "#6E1E2B" }}
-            >
-              Cart ({cartCount})
-            </a>
-          </nav>
-
-          <button
-            className="md:hidden text-sm"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? "Close" : "Menu"}
-          </button>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4 border-t border-[#E4DED2]">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2 font-medium">Cart ({cartCount})</a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#cart" />
 
       {/* Toast Notification */}
       {toastMessage && (
@@ -1569,7 +1523,7 @@ export default function CartCheckoutPage() {
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9824F] mb-2">
                     Fulfillment Method
                   </label>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setFulfillment("delivery")}

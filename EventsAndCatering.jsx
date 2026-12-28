@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCart } from "./CartContext.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 import platter1Img from "./IMG/platter1.jpg";
 import platter2Img from "./IMG/platter2.jpg";
 import platter3Img from "./IMG/platter3.jpg";
@@ -48,8 +48,6 @@ const PAST_EVENTS = [
 ];
 
 export default function EventsAndCateringPage() {
-  const { cartCount } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   /* ==============================================================================
@@ -99,59 +97,7 @@ export default function EventsAndCateringPage() {
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-50" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a className="font-display text-xl tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2.5" href="#">
-            <img
-              src={brandLogo}
-              alt="The Platter House"
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>The Platter House</span>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm hover:opacity-70 transition-opacity">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm px-4 py-2 rounded-sm text-white" style={{ backgroundColor: "#6E1E2B" }}>
-              Cart ({cartCount})
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 md:hidden">
-            <a
-              href="#cart"
-              className="text-xs px-3 py-1.5 rounded-full font-medium shadow-sm transition-all text-white flex items-center gap-1.5"
-              style={{ backgroundColor: "#6E1E2B" }}
-            >
-              <span>🛒</span>
-              <span>Cart ({cartCount})</span>
-            </a>
-            <button
-              className="text-sm font-medium py-1 px-2 rounded hover:bg-black/5"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4" style={{ borderTop: "1px solid #E4DED2" }}>
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2">Cart ({cartCount})</a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#events" />
 
       {/* Hero */}
       <section className="max-w-6xl mx-auto px-6 md:px-10 pt-16 pb-12 grid md:grid-cols-5 gap-12 items-center">
@@ -328,7 +274,7 @@ export default function EventsAndCateringPage() {
                   <span>Send Us an Email</span>
                   <span>→</span>
                 </a>
-                <div className="flex items-center justify-center gap-2 text-xs text-[#7A746B] mt-2">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-[#7A746B] mt-2">
                   <span>Direct:</span> 
                   <code className="text-[#201D1B] font-mono select-all bg-[#E4DED2]/50 px-1.5 py-0.5 rounded">
                     {BUSINESS_EMAIL}
@@ -361,7 +307,7 @@ export default function EventsAndCateringPage() {
                 <p className="text-[#4A4642] mt-0.5">Kitchen & Catering line: <a href={`tel:${cleanPhone}`} className="text-[#6E1E2B] font-semibold hover:underline">{BUSINESS_PHONE_DISPLAY}</a></p>
               </div>
             </div>
-            <div className="text-right text-[#7A746B]">
+            <div className="text-center sm:text-right text-[#7A746B]">
               <span className="block font-medium text-[#201D1B]">Inquiry Desk Hours</span>
               <span>Monday – Friday: 8:00 AM – 5:00 PM</span>
             </div>
@@ -373,7 +319,7 @@ export default function EventsAndCateringPage() {
       <footer style={{ backgroundColor: "#201D1B", color: "#F6F2EB" }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
-           <a className="font-display text-xl tracking-tight" href="#CateringHome">The Platter House</a>
+           <a className="font-display text-xl tracking-tight" href="#">The Platter House</a>
             <p className="text-sm mt-3 max-w-xs" style={{ color: "#C9C3BA" }}>
               Small chops, platters and full event catering for weddings,
               birthdays and corporate gatherings across the city.
@@ -406,7 +352,7 @@ export default function EventsAndCateringPage() {
           style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
         >
           <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
             <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
             <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
             <a

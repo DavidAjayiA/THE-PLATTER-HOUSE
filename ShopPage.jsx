@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useCart } from "./CartContext.jsx";
 import { useMenu } from "./MenuContext.jsx";
-import brandLogo from "./IMG/the_platter_house_hq.jpg";
+import SiteHeader from "./SiteHeader.jsx";
 
 const FONT_IMPORT = `
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&display=swap');
@@ -21,7 +21,6 @@ function formatNaira(amount) {
 }
 
 export default function ShopPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
   const { cart, cartCount, addToCart } = useCart();
   const { products, categories } = useMenu();
@@ -57,75 +56,7 @@ export default function ShopPage() {
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-40" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a className="font-display text-xl tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2.5" href="#">
-            <img
-              src={brandLogo}
-              alt="The Platter House"
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>The Platter House</span>
-          </a>
-
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm hover:opacity-70 transition-opacity">
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#cart"
-              className="text-sm px-4 py-2 rounded-sm text-white inline-flex items-center gap-2 hover:opacity-95 transition-opacity"
-              style={{ backgroundColor: "#6E1E2B" }}
-            >
-              <span>Cart ({cartCount})</span>
-              {cartCount > 0 && (
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              )}
-            </a>
-          </nav>
-
-          {/* Mobile Right Bar (Cart + Hamburger) */}
-          <div className="flex items-center gap-2.5 md:hidden">
-            <a
-              href="#cart"
-              className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform"
-              style={{ backgroundColor: "#6E1E2B" }}
-              title="View Cart"
-            >
-              <span>🛒</span>
-              <span>Cart</span>
-              <span className="bg-white text-[#6E1E2B] font-bold rounded-full px-1.5 py-0.2 text-[10px] min-w-[18px] text-center shadow-inner">
-                {cartCount}
-              </span>
-            </a>
-
-            <button
-              className="px-2.5 py-1.5 text-xs border border-[#E4DED2] rounded-sm bg-white text-[#201D1B] font-medium"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "✕" : "☰ Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4" style={{ borderTop: "1px solid #E4DED2" }}>
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2 font-semibold text-[#6E1E2B]">
-              🛒 View Cart ({cartCount} items)
-            </a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#shop" />
 
       {/* Page heading */}
       <section className="max-w-6xl mx-auto px-6 md:px-10 pt-14 pb-8">
@@ -139,7 +70,7 @@ export default function ShopPage() {
       {/* Category filter */}
       <section className="max-w-6xl mx-auto px-6 md:px-10">
         <div
-          className="flex gap-2 overflow-x-auto pb-4 mb-8"
+          className="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-8"
           style={{ borderBottom: "1px solid #E4DED2" }}
         >
           {categories.map((cat) => (
@@ -359,7 +290,7 @@ export default function ShopPage() {
           style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
         >
           <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
             <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
             <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
             <a

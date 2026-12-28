@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useCart } from "./CartContext.jsx";
-import brandLogo from "./IMG/the_platter_house_hq.jpg";
+import SiteHeader from "./SiteHeader.jsx";
 import {
   fetchSupabaseOrderByNumber,
   subscribeToSupabaseOrders,
@@ -57,8 +57,7 @@ const SAMPLE_ORDER = {
 };
 
 export default function TrackOrderPage() {
-  const { cartCount, lastOrder } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { lastOrder } = useCart();
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle"); // "idle" | "loading" | "found" | "not_found"
@@ -142,59 +141,7 @@ export default function TrackOrderPage() {
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-50" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a className="font-display text-xl tracking-tight flex items-center gap-2.5" href="#CateringHome">
-            <img
-              src={brandLogo}
-              alt="The Platter House"
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>The Platter House</span>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm hover:opacity-70 transition-opacity">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm px-4 py-2 rounded-sm text-white" style={{ backgroundColor: "#6E1E2B" }}>
-              Cart ({cartCount})
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 md:hidden">
-            <a
-              href="#cart"
-              className="text-xs px-3 py-1.5 rounded-full font-medium shadow-sm transition-all text-white flex items-center gap-1.5"
-              style={{ backgroundColor: "#6E1E2B" }}
-            >
-              <span>🛒</span>
-              <span>Cart ({cartCount})</span>
-            </a>
-            <button
-              className="text-sm font-medium py-1 px-2 rounded hover:bg-black/5"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4" style={{ borderTop: "1px solid #E4DED2" }}>
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2">Cart ({cartCount})</a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#track" />
 
       <section className="max-w-3xl mx-auto px-6 md:px-10 pt-16 pb-10">
         <h1 className="font-display text-3xl md:text-4xl mb-3">Track Order</h1>
@@ -233,17 +180,17 @@ export default function TrackOrderPage() {
               style={{ border: "1px solid #E4DED2", backgroundColor: "#F6F2EB" }}
             />
           </label>
-          <div className="sm:col-span-2">
+          <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
             <button
               type="submit"
               disabled={status === "loading"}
-              className="px-6 py-3 rounded-sm text-white text-sm"
+              className="w-full sm:w-auto px-6 py-3 rounded-sm text-white text-sm font-medium whitespace-nowrap cursor-pointer"
               style={{ backgroundColor: "#6E1E2B" }}
             >
               {status === "loading" ? "Looking up…" : "Track order"}
             </button>
-            <span className="text-xs ml-4" style={{ color: "#A9824F" }}>
-              Try order number TPH-10482 to see a live example.
+            <span className="text-xs leading-relaxed" style={{ color: "#A9824F" }}>
+              Try order number <span className="font-mono font-semibold whitespace-nowrap">TPH-10482</span> to see a live example.
             </span>
           </div>
         </form>
@@ -303,7 +250,7 @@ export default function TrackOrderPage() {
 
                   {/* Uploaded Receipt Card */}
                   {currentOrder.receiptImage && (
-                    <div className="mb-8 p-4 rounded-sm bg-white border border-[#E4DED2] flex items-center justify-between gap-4">
+                    <div className="mb-8 p-4 rounded-sm bg-white border border-[#E4DED2] flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={currentOrder.receiptImage}
@@ -358,7 +305,7 @@ export default function TrackOrderPage() {
                               )}
                             </div>
                             <p
-                              className="text-xs md:text-sm mt-3 pr-2"
+                              className="text-[11px] sm:text-xs md:text-sm leading-tight mt-3 pr-1.5 sm:pr-2"
                               style={{ color: isComplete || isCurrent ? "#201D1B" : "#A39A8B", fontWeight: isCurrent ? 600 : 400 }}
                             >
                               {stage.label}
@@ -416,7 +363,7 @@ export default function TrackOrderPage() {
       <footer style={{ backgroundColor: "#201D1B", color: "#F6F2EB" }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
-           <a className="font-display text-xl tracking-tight" href="#CateringHome">The Platter House</a>
+           <a className="font-display text-xl tracking-tight" href="#">The Platter House</a>
             <p className="text-sm mt-3 max-w-xs" style={{ color: "#C9C3BA" }}>
               Small chops, platters and full event catering for weddings,
               birthdays and corporate gatherings across the city.
@@ -449,7 +396,7 @@ export default function TrackOrderPage() {
           style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
         >
           <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
             <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
             <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
             <a

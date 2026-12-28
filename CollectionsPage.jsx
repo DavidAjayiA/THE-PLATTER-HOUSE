@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useCart } from "./CartContext.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 import assortedSmallChopsImg from "./IMG/assorted small chops.jpg";
 import smallChops100Img from "./IMG/small chops assorted.jpg";
 import sc2Img from "./IMG/SC2.jpg";
@@ -110,8 +110,6 @@ const COLLECTIONS = [
 ];
 
 export default function CollectionsPage() {
-  const { cartCount } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("small-chops");
 
   function scrollToSection(id) {
@@ -136,78 +134,7 @@ export default function CollectionsPage() {
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-50" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a className="font-display text-xl tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2.5" href="#">
-            <img
-              src={brandLogo}
-              alt="The Platter House"
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>The Platter House</span>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => {
-              const isActive = link.label === "Collections";
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className={`text-sm transition-opacity pb-1 ${
-                    isActive
-                      ? "font-semibold text-[#6E1E2B] border-b-2 border-[#6E1E2B]"
-                      : "text-[#201D1B] hover:opacity-70"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-            <a href="#cart" className="text-sm px-4 py-2 rounded-sm text-white" style={{ backgroundColor: "#6E1E2B" }}>
-              Cart ({cartCount})
-            </a>
-          </nav>
-
-          {/* Mobile Right Bar (Cart + Hamburger) */}
-          <div className="flex items-center gap-2.5 md:hidden">
-            <a
-              href="#cart"
-              className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform"
-              style={{ backgroundColor: "#6E1E2B" }}
-              title="View Cart"
-            >
-              <span>🛒</span>
-              <span>Cart</span>
-              <span className="bg-white text-[#6E1E2B] font-bold rounded-full px-1.5 py-0.2 text-[10px] min-w-[18px] text-center shadow-inner">
-                {cartCount}
-              </span>
-            </a>
-
-            <button
-              className="px-2.5 py-1.5 text-xs border border-[#E4DED2] rounded-sm bg-white text-[#201D1B] font-medium"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "✕" : "☰ Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4" style={{ borderTop: "1px solid #E4DED2" }}>
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2 font-semibold text-[#6E1E2B]">
-              🛒 View Cart ({cartCount} items)
-            </a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#collections" />
 
       {/* Page heading */}
       <section className="max-w-6xl mx-auto px-6 md:px-10 pt-16 pb-6">
@@ -219,7 +146,7 @@ export default function CollectionsPage() {
 
       {/* Quick jump */}
       <section className="max-w-6xl mx-auto px-6 md:px-10 pb-10">
-        <div className="flex gap-2 overflow-x-auto" style={{ borderBottom: "1px solid #E4DED2" }}>
+        <div className="flex gap-2 overflow-x-auto no-scrollbar" style={{ borderBottom: "1px solid #E4DED2" }}>
           {COLLECTIONS.map((c) => {
             const isActive = activeSection === c.id;
             return (
@@ -325,7 +252,7 @@ export default function CollectionsPage() {
       <footer style={{ backgroundColor: "#201D1B", color: "#F6F2EB" }}>
         <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid md:grid-cols-4 gap-10">
           <div className="md:col-span-2">
-            <a className="font-display text-xl tracking-tight" href="#CateringHome">The Platter House</a>
+            <a className="font-display text-xl tracking-tight" href="#">The Platter House</a>
             <p className="text-sm mt-3 max-w-xs" style={{ color: "#C9C3BA" }}>
               Small chops, platters and full event catering for weddings,
               birthdays and corporate gatherings across the city.
@@ -358,7 +285,7 @@ export default function CollectionsPage() {
           style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
         >
           <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
             <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
             <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
             <a

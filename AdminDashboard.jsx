@@ -233,6 +233,29 @@ export default function AdminDashboard() {
   const [receiptMode, setReceiptMode] = useState("customer"); // "customer" | "kitchen"
   const [dispenseKey, setDispenseKey] = useState(0); // Incremented to re-trigger paper roll animation
   const [viewingReceiptImage, setViewingReceiptImage] = useState(null); // When not null, opens Receipt Zoom Lightbox
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Mobile slide-out navigation drawer
+  const [showNotifPopover, setShowNotifPopover] = useState(false); // Header notifications popover
+  const [showAccountMenu, setShowAccountMenu] = useState(false); // Header profile/account dropdown
+
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => n.unread).length,
+    [notifications]
+  );
+
+  // Lock background scroll on mobile when slide-out drawer is open & close on Escape
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   // ---------------------------------------------------------------------------
   // OPTION 2: VENDOR SECURITY & TWO-FACTOR (2FA) ACCESS CONTROL STATE
@@ -1273,7 +1296,6 @@ export default function AdminDashboard() {
           {IS_DEMO_SHOWCASE_MODE && (
             <div className="mb-5 p-4 rounded bg-[#A9824F]/15 border border-[#A9824F]/40 text-center space-y-2.5 shadow-md">
               <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#A9824F] uppercase tracking-wider">
-                <span>💼</span>
                 <span>LinkedIn / Portfolio Reviewer</span>
               </div>
               <p className="text-[11px] text-[#E4DED2]/85 leading-relaxed">
@@ -1284,7 +1306,7 @@ export default function AdminDashboard() {
                 onClick={handleDemoOneClickLogin}
                 className="w-full py-2.5 rounded bg-[#A9824F] hover:bg-[#A9824F]/90 text-[#201D1B] font-bold text-xs shadow-md transition-transform active:scale-95 cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>⚡ 1-Click Demo Admin Login</span>
+                <span> 1-Click Demo Admin Login</span>
               </button>
               <div className="pt-2 border-t border-[#A9824F]/25 text-[10px] text-[#E4DED2]/70 font-mono flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                 <span>Email: <strong className="text-white">demo@theplatterhouse.com</strong></span>
@@ -1391,7 +1413,7 @@ export default function AdminDashboard() {
                   onClick={() => setOtpCodeInput(activeOtpCode || "123456")}
                   className="mt-1 text-[10px] text-[#A9824F] hover:underline cursor-pointer"
                 >
-                  ⚡ Click to auto-fill code
+                 Click to auto-fill code
                 </button>
               </div>
 
@@ -1516,7 +1538,7 @@ export default function AdminDashboard() {
                 }}
                 className="text-[10px] text-[#A9824F] hover:underline cursor-pointer bg-white/5 px-2 py-0.5 rounded border border-[#A9824F]/30"
               >
-                ⚡ Auto-fill {activeAdminPin || "0000"}
+                 Auto-fill {activeAdminPin || "0000"}
               </button>
             </div>
           )}
@@ -1680,33 +1702,141 @@ export default function AdminDashboard() {
     );
   }
 
+  const adminNavItems = [
+    {
+      key: "orders",
+      label: "Orders",
+      count: counts.all,
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      ),
+    },
+    {
+      key: "products",
+      label: "Menu Catalog",
+      count: products.length,
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="4" r="1.5" />
+          <path d="M4 14a8 8 0 0 1 16 0" />
+          <line x1="2" y1="17" x2="22" y2="17" strokeWidth="2" />
+          <line x1="6" y1="20" x2="18" y2="20" />
+        </svg>
+      ),
+    },
+    {
+      key: "customers",
+      label: "Customers",
+      count: uniqueCustomers.length,
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      ),
+    },
+    {
+      key: "payments",
+      label: "Payments (Paystack)",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <rect width="20" height="14" x="2" y="5" rx="2"/>
+          <line x1="2" x2="22" y1="10" y2="10"/>
+        </svg>
+      ),
+    },
+    {
+      key: "analytics",
+      label: "Sales Analytics",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="m19 9-5 5-4-4-3 3"/>
+        </svg>
+      ),
+    },
+    {
+      key: "settings",
+      label: "Settings",
+      icon: (
+        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      ),
+    },
+  ];
+
+  const activeSectionTitle =
+    adminNavItems.find((item) => item.key === sidebarTab)?.label || "Dashboard";
+
   return (
     <div className="font-body min-h-screen bg-[#F6F2EB] text-[#201D1B] flex flex-col">
       <style>{FONT_IMPORT}</style>
 
-      {/* Top Admin Navigation Header */}
-      <header className="bg-[#201D1B] text-[#F6F2EB] px-6 py-3.5 flex items-center justify-between border-b border-[#332F2B] sticky top-0 z-40">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2.5">
+      {/* Top Admin Navigation Header (Clean single-row bar on mobile & desktop) */}
+      <header className="bg-[#201D1B] text-[#F6F2EB] h-16 px-3.5 sm:px-6 flex items-center justify-between border-b border-[#332F2B] sticky top-0 z-40 shadow-sm">
+        {/* Left: Brand Logo + Mobile Hamburger Toggle / Desktop Title */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={brandLogo}
               alt={STORE_NAME}
               className="w-9 h-9 object-contain rounded-full bg-white p-0.5 border border-[#A9824F] shadow-sm flex-shrink-0"
             />
-            <div>
-              <p className="font-display font-semibold tracking-wide text-sm">{STORE_NAME}</p>
-              <p className="text-[10px] text-[#A9824F] uppercase tracking-wider font-semibold">Seller & Kitchen Dashboard</p>
+            <div className="hidden md:block min-w-0">
+              <p className="font-display font-semibold tracking-wide text-sm truncate">{STORE_NAME}</p>
+              <p className="text-[10px] text-[#A9824F] uppercase tracking-wider font-semibold truncate">Seller & Kitchen Dashboard</p>
             </div>
           </div>
+
+          {/* Mobile Drawer Toggle Button (Staggered Hamburger -> Arrow when open) */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => !prev);
+              setShowNotifPopover(false);
+              setShowAccountMenu(false);
+            }}
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isMobileMenuOpen}
+            className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[#F6F2EB] hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+          >
+            {isMobileMenuOpen ? (
+              <svg className="w-5 h-5 text-[#A9824F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5" />
+                <path d="m12 19-7-7 7-7" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <line x1="4" y1="12" x2="16" y2="12" />
+                <line x1="4" y1="18" x2="12" y2="18" />
+              </svg>
+            )}
+          </button>
+
+          {/* Compact Current Section Pill on Mobile */}
+          <span className="md:hidden text-xs font-semibold text-[#E4DED2]/90 tracking-wide truncate max-w-[115px] sm:max-w-[180px]">
+            {activeSectionTitle}
+          </span>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Right: Compact Icon Controls on Mobile, Full Buttons on Desktop */}
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+          {/* Desktop Full Quick Links */}
           <a
             href="#"
             onClick={() => {
               try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
             }}
-            className="text-xs px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 transition-colors flex items-center gap-1.5"
+            className="hidden md:flex text-xs px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 transition-colors items-center gap-1.5 whitespace-nowrap"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -1718,13 +1848,178 @@ export default function AdminDashboard() {
             onClick={() => {
               try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
             }}
-            className="text-xs px-3 py-1.5 rounded bg-[#6E1E2B] hover:opacity-90 transition-opacity"
+            className="hidden md:flex text-xs px-3 py-1.5 rounded bg-[#6E1E2B] hover:opacity-90 transition-opacity whitespace-nowrap"
           >
             Track Order Page
           </a>
+
+          {/* Mobile Compact Storefront Icon Button */}
+          <a
+            href="#"
+            onClick={() => {
+              try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
+            }}
+            title="View Live Store"
+            aria-label="View Live Store"
+            className="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#E4DED2] transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+
+          {/* Notifications Bell Icon Button (Mobile & Desktop) */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowNotifPopover((prev) => !prev);
+                setShowAccountMenu(false);
+                setIsMobileMenuOpen(false);
+              }}
+              title="Notifications"
+              aria-label="Notifications"
+              className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors relative cursor-pointer ${
+                showNotifPopover
+                  ? "bg-[#A9824F]/25 text-[#A9824F] ring-1 ring-[#A9824F]/60"
+                  : "bg-white/10 hover:bg-white/20 text-[#E4DED2]"
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {unreadNotifCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#6E1E2B] border border-[#201D1B] text-[9px] font-bold text-white flex items-center justify-center">
+                  {unreadNotifCount}
+                </span>
+              )}
+            </button>
+
+            {showNotifPopover && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowNotifPopover(false)}
+                />
+                <div className="fixed sm:absolute right-3 sm:right-0 top-[70px] sm:top-12 w-[calc(100vw-24px)] sm:w-80 bg-[#FBF9F5] text-[#201D1B] rounded-lg border border-[#E4DED2] shadow-2xl z-50 overflow-hidden">
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-[#E4DED2] bg-[#F6F2EB]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <span className="font-display text-sm font-semibold">Notifications</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] font-medium text-[#A9824F] hover:underline cursor-pointer"
+                    >
+                      Mark all read
+                    </button>
+                  </div>
+                  <div className="divide-y divide-[#E4DED2]/60 max-h-72 overflow-y-auto px-4">
+                    {notifications.length === 0 ? (
+                      <p className="py-6 text-center text-xs text-[#888]">No notifications yet.</p>
+                    ) : (
+                      notifications.map((n) => (
+                        <div key={n.id} className="py-3 text-xs flex items-start gap-2.5">
+                          <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.unread ? "bg-[#6E1E2B]" : "bg-[#C9BFAE]"}`} />
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-[#201D1B]">{n.title}</p>
+                            <p className="text-[#4A4642] text-[11px] mt-0.5 leading-snug">{n.desc}</p>
+                            <p className="text-[10px] text-[#888] mt-1">{n.time}</p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Profile / Account Icon Button (with gold ring accent) */}
+          <div className="relative md:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setShowAccountMenu((prev) => !prev);
+                setShowNotifPopover(false);
+                setIsMobileMenuOpen(false);
+              }}
+              title="Account & Portal Actions"
+              aria-label="Account Menu"
+              className="w-9 h-9 rounded-lg bg-[#2B1B1E] border-2 border-[#A9824F] text-[#F6F2EB] flex items-center justify-center hover:bg-[#3A2428] transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path fillRule="evenodd" d="M12 2a5 5 0 100 10 5 5 0 000-10zm-7 18a7 7 0 0114 0v1H5v-1z" clipRule="evenodd" />
+              </svg>
+            </button>
+
+            {showAccountMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowAccountMenu(false)}
+                />
+                <div className="fixed right-3 top-[70px] w-60 bg-[#FBF9F5] text-[#201D1B] rounded-lg border border-[#E4DED2] shadow-2xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 bg-[#2B1B1E] text-[#F6F2EB] border-b border-white/10">
+                    <p className="text-[10px] uppercase tracking-wider text-[#A9824F] font-semibold">
+                      {certifiedStaffUser?.role || "Admin Portal"}
+                    </p>
+                    <p className="text-xs font-medium text-white truncate mt-0.5">
+                      {certifiedStaffUser?.email || BUSINESS_EMAIL}
+                    </p>
+                  </div>
+                  <div className="p-1.5 space-y-0.5 text-xs">
+                    <a
+                      href="#"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
+                      }}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#E4DED2]/50 text-[#201D1B]"
+                    >
+                      <svg className="w-4 h-4 text-[#A9824F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                      <span>View Live Store</span>
+                    </a>
+                    <a
+                      href="#track"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
+                      }}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-[#E4DED2]/50 text-[#201D1B]"
+                    >
+                      <svg className="w-4 h-4 text-[#6E1E2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                      <span>Track Order Page</span>
+                    </a>
+                    <div className="my-1 border-t border-[#E4DED2]" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        handleLockPortal();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-red-700 hover:bg-red-50 font-medium cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2 2 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                      </svg>
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Desktop Logout Button */}
           <button
             onClick={handleLockPortal}
-            className="text-xs px-3 py-1.5 rounded bg-white/10 hover:bg-red-950/60 hover:text-red-300 border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="hidden md:flex text-xs px-3 py-1.5 rounded bg-white/10 hover:bg-red-950/60 hover:text-red-300 border border-white/10 transition-colors items-center gap-1.5 cursor-pointer whitespace-nowrap"
             title="Log out of vendor portal"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -1734,6 +2029,130 @@ export default function AdminDashboard() {
           </button>
         </div>
       </header>
+
+      {/* Mobile Slide-Out Navigation Drawer (Matches modern SaaS mobile drawer) */}
+      <div
+        className={`md:hidden fixed inset-x-0 top-16 bottom-0 z-40 transition-opacity duration-200 ${
+          isMobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        aria-hidden={!isMobileMenuOpen}
+      >
+        {/* Dimmed Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+
+        {/* Slide-over Drawer Panel */}
+        <aside
+          className={`relative w-[74vw] max-w-[280px] h-full bg-[#FBF9F5] text-[#201D1B] shadow-2xl border-r border-[#E4DED2] flex flex-col justify-between overflow-y-auto transition-transform duration-250 ease-out ${
+            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="p-3.5 space-y-5">
+            {/* Primary Navigation Links */}
+            <nav className="space-y-1">
+              {adminNavItems.map((item) => {
+                const isActive = sidebarTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      setSidebarTab(item.key);
+                      setIsMobileMenuOpen(false);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#6E1E2B] text-white shadow-sm font-semibold"
+                        : "text-[#4A4642] hover:bg-[#E4DED2]/60"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className={`w-4 h-4 flex items-center justify-center flex-shrink-0 ${isActive ? "text-white" : "text-[#8C847A]"}`}>
+                        {item.icon}
+                      </span>
+                      <span>{item.label}</span>
+                    </div>
+                    {item.count !== undefined && (
+                      <span
+                        className={`text-[11px] px-2 py-0.5 rounded-full font-mono ${
+                          isActive ? "bg-white/20 text-white" : "bg-[#E4DED2] text-[#201D1B]"
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Quick Storefront Actions */}
+            <div className="pt-3 border-t border-[#E4DED2] space-y-1">
+              <p className="px-3.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#A9824F]">
+                Storefront & Portal
+              </p>
+              <a
+                href="#"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-[#4A4642] hover:bg-[#E4DED2]/60 transition-colors"
+              >
+                <svg className="w-4 h-4 text-[#8C847A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                <span>View Live Store</span>
+              </a>
+              <a
+                href="#track"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  try { sessionStorage.removeItem("tph_admin_authed"); } catch {}
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-[#4A4642] hover:bg-[#E4DED2]/60 transition-colors"
+              >
+                <svg className="w-4 h-4 text-[#8C847A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                <span>Track Order Page</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleLockPortal();
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-red-700 hover:bg-red-50 font-medium transition-colors cursor-pointer"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                </svg>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Drawer Brand Footer */}
+          <div className="p-4 border-t border-[#E4DED2] bg-[#F6F2EB]/70 text-center space-y-2">
+            <img
+              src={brandLogo}
+              alt={STORE_NAME}
+              className="w-12 h-12 mx-auto object-contain rounded-full bg-white p-1 border border-[#A9824F] shadow-sm"
+            />
+            <div>
+              <p className="font-display text-xs font-semibold text-[#201D1B]">{STORE_NAME} HQ</p>
+              <p className="text-[10px] text-emerald-700 font-medium mt-0.5">● Paystack Live Sync Active</p>
+            </div>
+            <p className="text-[10px] text-[#8C847A]">
+              © {new Date().getFullYear()} {STORE_NAME}
+            </p>
+          </div>
+        </aside>
+      </div>
 
       {/* Toast Alert — Top Center Green Badge */}
       {toastMessage && (
@@ -1748,7 +2167,7 @@ export default function AdminDashboard() {
 
       {/* Main Admin Content Layout */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar (Matching Blueprint) */}
+        {/* Desktop Left Sidebar */}
         <aside className="w-56 bg-[#2B1B1E] text-[#F6F2EB] hidden md:flex flex-col justify-between p-4 flex-shrink-0">
           <div className="space-y-6">
             <div className="px-3 py-2 border-b border-white/10 flex items-center gap-2.5">
@@ -1764,76 +2183,7 @@ export default function AdminDashboard() {
             </div>
 
             <nav className="space-y-1">
-              {[
-                {
-                  key: "orders",
-                  label: "Orders",
-                  count: counts.all,
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-                      <path d="m3.3 7 8.7 5 8.7-5"/>
-                      <path d="M12 22V12"/>
-                    </svg>
-                  ),
-                },
-                {
-                  key: "products",
-                  label: "Menu Catalog",
-                  count: products.length,
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="4" r="1.5" />
-                      <path d="M4 14a8 8 0 0 1 16 0" />
-                      <line x1="2" y1="17" x2="22" y2="17" strokeWidth="2" />
-                      <line x1="6" y1="20" x2="18" y2="20" />
-                    </svg>
-                  ),
-                },
-                {
-                  key: "customers",
-                  label: "Customers",
-                  count: uniqueCustomers.length,
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                      <circle cx="9" cy="7" r="4"/>
-                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    </svg>
-                  ),
-                },
-                {
-                  key: "payments",
-                  label: "Payments (Paystack)",
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <rect width="20" height="14" x="2" y="5" rx="2"/>
-                      <line x1="2" x2="22" y1="10" y2="10"/>
-                    </svg>
-                  ),
-                },
-                {
-                  key: "analytics",
-                  label: "Sales Analytics",
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3 3v18h18"/>
-                      <path d="m19 9-5 5-4-4-3 3"/>
-                    </svg>
-                  ),
-                },
-                {
-                  key: "settings",
-                  label: "Settings",
-                  icon: (
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="3"/>
-                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </svg>
-                  ),
-                },
-              ].map((item) => (
+              {adminNavItems.map((item) => (
                 <button
                   key={item.key}
                   onClick={() => setSidebarTab(item.key)}
@@ -1868,28 +2218,28 @@ export default function AdminDashboard() {
           {sidebarTab === "orders" && (
             <>
               {/* Top Metrics Strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div className="bg-[#FBF9F5] p-4 rounded-sm border border-[#E4DED2] shadow-sm">
-              <p className="text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Total Revenue</p>
-              <p className="font-display text-2xl font-bold text-[#6E1E2B] mt-1">{formatNaira(totalRevenue)}</p>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <div className="bg-[#FBF9F5] p-3.5 sm:p-4 rounded-sm border border-[#E4DED2] shadow-sm">
+              <p className="text-[11px] sm:text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Total Revenue</p>
+              <p className="font-display text-xl sm:text-2xl font-bold text-[#6E1E2B] mt-1 break-words">{formatNaira(totalRevenue)}</p>
               <p className="text-[11px] text-[#4A4642] mt-0.5">Paid via Paystack & transfers</p>
             </div>
 
-            <div className="bg-[#FBF9F5] p-4 rounded-sm border border-[#E4DED2] shadow-sm">
-              <p className="text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Total Orders</p>
-              <p className="font-display text-2xl font-bold text-[#201D1B] mt-1">{counts.all}</p>
+            <div className="bg-[#FBF9F5] p-3.5 sm:p-4 rounded-sm border border-[#E4DED2] shadow-sm">
+              <p className="text-[11px] sm:text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Total Orders</p>
+              <p className="font-display text-xl sm:text-2xl font-bold text-[#201D1B] mt-1">{counts.all}</p>
               <p className="text-[11px] text-[#4A4642] mt-0.5">{counts.confirmed} confirmed bookings</p>
             </div>
 
-            <div className="bg-[#FBF9F5] p-4 rounded-sm border border-[#E4DED2] shadow-sm">
-              <p className="text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Active in Kitchen</p>
-              <p className="font-display text-2xl font-bold text-[#201D1B] mt-1">{counts.preparing}</p>
+            <div className="bg-[#FBF9F5] p-3.5 sm:p-4 rounded-sm border border-[#E4DED2] shadow-sm">
+              <p className="text-[11px] sm:text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Active in Kitchen</p>
+              <p className="font-display text-xl sm:text-2xl font-bold text-[#201D1B] mt-1">{counts.preparing}</p>
               <p className="text-[11px] text-[#4A4642] mt-0.5">Currently preparing dishes</p>
             </div>
 
-            <div className="bg-[#FBF9F5] p-4 rounded-sm border border-[#E4DED2] shadow-sm">
-              <p className="text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Awaiting Payment</p>
-              <p className="font-display text-2xl font-bold text-[#A9824F] mt-1">{counts.pending}</p>
+            <div className="bg-[#FBF9F5] p-3.5 sm:p-4 rounded-sm border border-[#E4DED2] shadow-sm">
+              <p className="text-[11px] sm:text-xs text-[#A9824F] font-semibold uppercase tracking-wider">Awaiting Payment</p>
+              <p className="font-display text-xl sm:text-2xl font-bold text-[#A9824F] mt-1">{counts.pending}</p>
               <p className="text-[11px] text-[#4A4642] mt-0.5">Pending customer transfer</p>
             </div>
           </div>
@@ -1897,30 +2247,30 @@ export default function AdminDashboard() {
           {/* 3-Column Work Area: Orders Table, Selected Order Drawer, Notifications Feed */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             {/* Left Section: Orders Table & Tabs (7 cols) */}
-            <div className="xl:col-span-7 bg-[#FBF9F5] rounded-sm border border-[#E4DED2] p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E4DED2]">
+            <div className="xl:col-span-7 bg-[#FBF9F5] rounded-sm border border-[#E4DED2] p-4 sm:p-5 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-[#E4DED2]">
                 <div>
                   <h2 className="font-display text-2xl font-semibold text-[#201D1B]">Orders</h2>
                   <p className="text-xs text-[#4A4642] mt-0.5">Manage customer orders, track payments, and dispatch catering</p>
                 </div>
 
                 {/* Search Bar */}
-                <div className="relative">
+                <div className="relative w-full sm:w-64">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search Order ID, name..."
-                    className="pl-8 pr-3 py-1.5 text-xs rounded-sm border border-[#E4DED2] bg-white text-[#201D1B] focus:outline-none focus:border-[#6E1E2B]"
+                    className="w-full pl-8 pr-3 py-2 sm:py-1.5 text-xs rounded-sm border border-[#E4DED2] bg-white text-[#201D1B] focus:outline-none focus:border-[#6E1E2B]"
                   />
-                  <svg className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#888]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-3.5 h-3.5 absolute left-2.5 top-2.5 sm:top-2 text-[#888]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </div>
               </div>
 
-              {/* Status Tabs (Matching Blueprint) */}
-              <div className="flex flex-wrap gap-1.5 my-4 border-b border-[#E4DED2]/60 pb-3 text-xs">
+              {/* Status Tabs (Single-row swipeable on mobile, wrapped on desktop) */}
+              <div className="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar gap-1.5 my-4 border-b border-[#E4DED2]/60 pb-3 text-xs">
                 {[
                   { key: "all", label: "All Orders", count: counts.all },
                   { key: "pending", label: "Pending", count: counts.pending },
@@ -1932,7 +2282,7 @@ export default function AdminDashboard() {
                   <button
                     key={tab.key}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`px-3 py-1.5 rounded-sm transition-all flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-sm transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                       activeTab === tab.key
                         ? "bg-[#6E1E2B] text-white font-semibold shadow-sm"
                         : "hover:bg-[#E4DED2]/50 text-[#4A4642]"
@@ -2060,7 +2410,7 @@ export default function AdminDashboard() {
               {selectedOrder ? (
                 <div className="bg-[#FBF9F5] rounded-sm border border-[#E4DED2] p-5 shadow-sm">
                   {/* Order Header */}
-                  <div className="flex items-start justify-between pb-4 mb-4 border-b border-[#E4DED2]">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 mb-4 border-b border-[#E4DED2]">
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-display text-xl font-bold text-[#6E1E2B]">

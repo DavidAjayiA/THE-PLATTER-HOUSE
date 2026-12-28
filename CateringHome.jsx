@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useCart } from "./CartContext.jsx";
+import SiteHeader from "./SiteHeader.jsx";
 import assortedSmallChopsImg from "./IMG/assorted small chops.jpg";
 import smallChopsAssortedImg from "./IMG/small chops assorted.jpg";
 import platter2Img from "./IMG/platter2.jpg";
@@ -140,11 +140,11 @@ function CollectionsSlideshow() {
       </div>
 
       {/* Slide indicators / thumbnails */}
-      <div className="flex items-center justify-between px-6 py-3.5" style={{ backgroundColor: "#FBF9F5" }}>
-        <span className="text-xs text-[#4A4642] font-medium">
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5" style={{ backgroundColor: "#FBF9F5" }}>
+        <span className="text-xs text-[#4A4642] font-medium whitespace-nowrap">
           {index + 1} of {COLLECTIONS.length} Collections
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {COLLECTIONS.map((c, i) => (
             <button
               key={c.title}
@@ -159,7 +159,7 @@ function CollectionsSlideshow() {
             />
           ))}
         </div>
-        <a href="#collections" className="text-xs font-semibold text-[#6E1E2B] hover:underline">
+        <a href="#collections" className="text-xs font-semibold text-[#6E1E2B] hover:underline whitespace-nowrap">
           Explore All →
         </a>
       </div>
@@ -168,83 +168,12 @@ function CollectionsSlideshow() {
 }
 
 export default function CateringHome() {
-  const { cartCount } = useCart();
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <div className="font-body min-h-screen" style={{ backgroundColor: "#F6F2EB", color: "#201D1B" }}>
       <style>{FONT_IMPORT}</style>
 
       {/* Nav */}
-      <header className="border-b sticky top-0 z-50" style={{ borderColor: "#E4DED2", backgroundColor: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
-          <a href="#" className="font-display text-xl tracking-tight hover:opacity-80 transition-opacity flex items-center gap-2.5" style={{ color: "#201D1B" }}>
-            <img
-              src={hqPlatterImg}
-              alt="The Platter House"
-              className="w-10 h-10 object-contain rounded-full bg-white p-0.5 border border-[#E4DED2] shadow-sm"
-            />
-            <span>The Platter House</span>
-          </a>
-
-          <nav className="hidden md:flex items-center gap-8">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm hover:opacity-70 transition-opacity"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#cart"
-              className="text-sm px-4 py-2 rounded-sm text-white"
-              style={{ backgroundColor: "#6E1E2B" }}
-            >
-              Cart ({cartCount})
-            </a>
-          </nav>
-
-          {/* Mobile Right Bar (Cart + Hamburger) */}
-          <div className="flex items-center gap-2.5 md:hidden">
-            <a
-              href="#cart"
-              className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-white text-xs font-semibold shadow-sm active:scale-95 transition-transform"
-              style={{ backgroundColor: "#6E1E2B" }}
-              title="View Cart"
-            >
-              <span>🛒</span>
-              <span>Cart</span>
-              <span className="bg-white text-[#6E1E2B] font-bold rounded-full px-1.5 py-0.2 text-[10px] min-w-[18px] text-center shadow-inner">
-                {cartCount}
-              </span>
-            </a>
-
-            <button
-              className="px-2.5 py-1.5 text-xs border border-[#E4DED2] rounded-sm bg-white text-[#201D1B] font-medium"
-              onClick={() => setMenuOpen(!menuOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? "✕" : "☰ Menu"}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <div className="md:hidden px-6 pb-6 flex flex-col gap-4" style={{ borderTop: "1px solid #E4DED2" }}>
-            {NAV_LINKS.map((link) => (
-              <a key={link.label} href={link.href} className="text-sm pt-4">
-                {link.label}
-              </a>
-            ))}
-            <a href="#cart" className="text-sm pt-2 font-semibold text-[#6E1E2B]">
-              🛒 View Cart ({cartCount} items)
-            </a>
-          </div>
-        )}
-      </header>
+      <SiteHeader activeHref="#" />
 
       {/* Hero */}
       <section className="max-w-6xl mx-auto px-6 md:px-10 py-16 md:py-24 grid md:grid-cols-5 gap-12 items-start">
@@ -289,7 +218,7 @@ export default function CateringHome() {
             </div>
           </div>
           <div
-            className="p-8"
+            className="p-5 sm:p-8"
             style={{ backgroundColor: "#FBF9F5", border: "1px solid #E4DED2" }}
           >
             <p className="font-display text-lg mb-6" style={{ color: "#6E1E2B" }}>
@@ -389,7 +318,7 @@ export default function CateringHome() {
           style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
         >
           <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
             <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
             <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
             <a

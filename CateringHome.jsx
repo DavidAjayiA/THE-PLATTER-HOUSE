@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import SiteHeader from "./SiteHeader.jsx";
+import SiteFooter from "./SiteFooter.jsx";
 import assortedSmallChopsImg from "./IMG/assorted small chops.jpg";
 import smallChopsAssortedImg from "./IMG/small chops assorted.jpg";
 import platter2Img from "./IMG/platter2.jpg";
@@ -278,59 +279,7 @@ export default function CateringHome() {
       </section>
 
       {/* Footer */}
-      <footer style={{ backgroundColor: "#201D1B", color: "#F6F2EB" }}>
-        <div className="max-w-6xl mx-auto px-6 md:px-10 py-14 grid md:grid-cols-4 gap-10">
-          <div className="md:col-span-2">
-            <span className="font-display text-lg">The Platter House</span>
-            <p className="text-sm mt-3 max-w-xs" style={{ color: "#C9C3BA" }}>
-              Small chops, platters and full event catering for weddings,
-              birthdays and corporate gatherings across the city.
-            </p>
-          </div>
-
-          <div>
-            <p className="text-sm mb-4" style={{ color: "#A9824F" }}>
-              Explore
-            </p>
-            <ul className="flex flex-col gap-3 text-sm">
-              <li><a href="#shop" className="hover:opacity-70 transition-opacity">Shop</a></li>
-              <li><a href="#collections" className="hover:opacity-70 transition-opacity">Collections</a></li>
-              <li><a href="#events" className="hover:opacity-70 transition-opacity">Events & Catering</a></li>
-              <li><a href="#track" className="hover:opacity-70 transition-opacity">Track Order</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-sm mb-4" style={{ color: "#A9824F" }}>
-              Get in touch
-            </p>
-            <ul className="flex flex-col gap-3 text-sm" style={{ color: "#C9C3BA" }}>
-              <li>hello@theplatterhouse.com</li>
-              <li>+234 800 000 0000</li>
-              <li>Lekki Phase 1, Lagos</li>
-              <li>Orders close daily at 4pm for next-day delivery.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div
-          className="max-w-6xl mx-auto px-6 md:px-10 py-6 flex flex-col md:flex-row justify-between gap-3 text-sm"
-          style={{ borderTop: "1px solid #3A3632", color: "#8A857D" }}
-        >
-          <span>© {new Date().getFullYear()} The Platter House. All rights reserved.</span>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
-            <a href="#privacy" className="hover:opacity-70 transition-opacity">Privacy Policy</a>
-            <a href="#terms" className="hover:opacity-70 transition-opacity">Terms of Service</a>
-            <a
-              href="#admin"
-              className="hover:opacity-100 transition-opacity text-xs text-[#A9824F]/70 hover:text-[#A9824F]"
-              title="Kitchen & Dispatch Admin"
-            >
-              Staff Portal 🔒
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -7,7 +7,8 @@ import {
   BUSINESS_WHATSAPP_PHONE,
   DELIVERY_FEE,
   PAYSTACK_PUBLIC_KEY,
-  BANK_DETAILS,
+  BANK_DETAILS_STORAGE_KEY,
+  getBankDetails,
 } from "./config.js";
 import { createSupabaseOrder } from "./supabaseClient.js";
 
@@ -131,6 +132,21 @@ export default function CartCheckoutPage() {
   const [sellerEmailStatus, setSellerEmailStatus] = useState("idle");     // "idle" | "sending" | "sent" | "error"
   const [toastMessage, setToastMessage] = useState(null);
   const [copiedBank, setCopiedBank] = useState(false);
+  const [bankDetails, setBankDetails] = useState(getBankDetails);
+
+  // Sync bank details automatically if edited in Admin Settings
+  useEffect(() => {
+    const syncBank = () => setBankDetails(getBankDetails());
+    const onStorage = (e) => {
+      if (!e.key || e.key === BANK_DETAILS_STORAGE_KEY) syncBank();
+    };
+    window.addEventListener("tph_bank_details_updated", syncBank);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("tph_bank_details_updated", syncBank);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   // Manual Bank Transfer Receipt Upload States
   const [receiptFile, setReceiptFile] = useState(null);
@@ -557,10 +573,10 @@ export default function CartCheckoutPage() {
     if (!placedOrder) return;
     setPaying(true);
 
-    const manualRef = `GTB_TRF_${placedOrder.orderNumber}`;
+    const manualRef = `TRF_${placedOrder.orderNumber}`;
     const methodLabel = withReceipt
-      ? "Direct GTBank Transfer (Receipt Uploaded)"
-      : "Direct GTBank Transfer (Proof on WhatsApp)";
+      ? `Direct ${bankDetails.bankName} Transfer (Receipt Uploaded)`
+      : `Direct ${bankDetails.bankName} Transfer (Proof on WhatsApp)`;
 
     const manualOrder = {
       ...placedOrder,
@@ -635,7 +651,7 @@ export default function CartCheckoutPage() {
   }
 
   function handleCopyBank() {
-    navigator.clipboard.writeText(BANK_DETAILS.accountNumber);
+    navigator.clipboard.writeText(bankDetails.accountNumber);
     setCopiedBank(true);
     showToast("Account number copied!");
     setTimeout(() => setCopiedBank(false), 2000);
@@ -709,7 +725,7 @@ export default function CartCheckoutPage() {
             <p className="text-sm text-[#4A4642] max-w-md mx-auto">
               {placedOrder.receiptImage ? (
                 <>
-                  We have logged your GTBank transfer proof for{" "}
+                  We have logged your {bankDetails.bankName} transfer proof for{" "}
                   <strong className="text-[#201D1B] font-semibold">{formatNaira(placedOrder.total)}</strong>. Our team will verify your funds and notify you immediately.
                 </>
               ) : (
@@ -1201,7 +1217,7 @@ export default function CartCheckoutPage() {
                       </div>
                       <div>
                         <p className="font-semibold text-xs sm:text-sm text-[#201D1B]">Direct Bank Transfer (Manual)</p>
-                        <p className="text-[11px] text-[#4A4642]">Direct deposit to {BANK_DETAILS.bankName}</p>
+                        <p className="text-[11px] text-[#4A4642]">Direct deposit to {bankDetails.bankName}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1221,16 +1237,16 @@ export default function CartCheckoutPage() {
                       <div className="p-3 rounded-sm bg-white border border-[#E4DED2] text-xs space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-[#888]">Bank:</span>
-                          <span className="font-semibold text-[#201D1B]">{BANK_DETAILS.bankName}</span>
+                          <span className="font-semibold text-[#201D1B]">{bankDetails.bankName}</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-[#888]">Account Name:</span>
-                          <span className="font-medium text-[#201D1B]">{BANK_DETAILS.accountName}</span>
+                          <span className="font-medium text-[#201D1B]">{bankDetails.accountName}</span>
                         </div>
                         <div className="flex items-center justify-between pt-1 border-t border-[#E4DED2]/60">
                           <span className="text-[#888]">Account Number:</span>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-sm text-[#6E1E2B]">{BANK_DETAILS.accountNumber}</span>
+                            <span className="font-mono font-bold text-sm text-[#6E1E2B]">{bankDetails.accountNumber}</span>
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); handleCopyBank(); }}

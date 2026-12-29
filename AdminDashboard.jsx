@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { STORE_NAME, BUSINESS_EMAIL, BUSINESS_WHATSAPP_PHONE, ADMIN_PIN, ADMIN_INACTIVITY_TIMEOUT_MINUTES, DEFAULT_AUTHORIZED_ADMINS, IS_DEMO_SHOWCASE_MODE } from "./config.js";
+import { STORE_NAME, BUSINESS_EMAIL, BUSINESS_WHATSAPP_PHONE, ADMIN_PIN, ADMIN_INACTIVITY_TIMEOUT_MINUTES, DEFAULT_AUTHORIZED_ADMINS, IS_DEMO_SHOWCASE_MODE, BANK_DETAILS, getBankDetails, saveBankDetails, resetBankDetails } from "./config.js";
 import { supabase } from "./supabaseClient.js";
 import brandLogo from "./IMG/the_platter_house_hq.jpg";
 import { useMenu } from "./MenuContext.jsx";
@@ -236,6 +236,81 @@ export default function AdminDashboard() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Mobile slide-out navigation drawer
   const [showNotifPopover, setShowNotifPopover] = useState(false); // Header notifications popover
   const [showAccountMenu, setShowAccountMenu] = useState(false); // Header profile/account dropdown
+
+  // Admin Dashboard Light / Dark Theme (persisted in localStorage)
+  const [adminTheme, setAdminTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("tph_admin_theme");
+      return saved === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  const isDarkTheme = adminTheme === "dark";
+
+  function setAdminThemeMode(mode) {
+    const next = mode === "dark" ? "dark" : "light";
+    setAdminTheme(next);
+    try {
+      localStorage.setItem("tph_admin_theme", next);
+    } catch {}
+  }
+
+  function toggleAdminTheme() {
+    const next = isDarkTheme ? "light" : "dark";
+    setAdminThemeMode(next);
+    showToast(next === "dark" ? "Dark mode enabled" : "Light mode enabled");
+  }
+
+  // Editable Bank Transfer Details (synced to localStorage & Checkout)
+  const [bankDetails, setBankDetails] = useState(getBankDetails);
+  const [isEditingBank, setIsEditingBank] = useState(false);
+  const [bankForm, setBankForm] = useState(getBankDetails);
+  const [bankError, setBankError] = useState(null);
+  const [bankSuccess, setBankSuccess] = useState(null);
+
+  const isCustomBankDetails =
+    bankDetails.bankName !== BANK_DETAILS.bankName ||
+    bankDetails.accountName !== BANK_DETAILS.accountName ||
+    bankDetails.accountNumber !== BANK_DETAILS.accountNumber;
+
+  function handleSaveBankDetails(e) {
+    e.preventDefault();
+    setBankError(null);
+    setBankSuccess(null);
+
+    const bankName = bankForm.bankName.trim();
+    const accountName = bankForm.accountName.trim();
+    const accountNumber = bankForm.accountNumber.replace(/\s+/g, "").trim();
+
+    if (!bankName || !accountName || !accountNumber) {
+      setBankError("Please fill in Bank Name, Account Name, and Account Number.");
+      return;
+    }
+    if (!/^\d{6,16}$/.test(accountNumber)) {
+      setBankError("Account Number should contain 6 to 16 digits (e.g. 0123456789).");
+      return;
+    }
+
+    const updated = saveBankDetails({ bankName, accountName, accountNumber });
+    setBankDetails(updated);
+    setBankForm(updated);
+    setIsEditingBank(false);
+    setBankSuccess("Bank transfer details updated and synced to customer checkout.");
+    showToast("Bank transfer details saved!");
+    setTimeout(() => setBankSuccess(null), 4000);
+  }
+
+  function handleResetBankDetails() {
+    const defaults = resetBankDetails();
+    setBankDetails(defaults);
+    setBankForm(defaults);
+    setBankError(null);
+    setIsEditingBank(false);
+    setBankSuccess("Bank transfer details restored to default.");
+    showToast("Bank details reset to default");
+    setTimeout(() => setBankSuccess(null), 4000);
+  }
 
   const unreadNotifCount = useMemo(
     () => notifications.filter((n) => n.unread).length,
@@ -1777,7 +1852,11 @@ export default function AdminDashboard() {
     adminNavItems.find((item) => item.key === sidebarTab)?.label || "Dashboard";
 
   return (
-    <div className="font-body min-h-screen bg-[#F6F2EB] text-[#201D1B] flex flex-col">
+    <div
+      className={`font-body min-h-screen bg-[#F6F2EB] text-[#201D1B] flex flex-col transition-colors duration-200 ${
+        isDarkTheme ? "admin-theme-dark" : ""
+      }`}
+    >
       <style>{FONT_IMPORT}</style>
 
       {/* Top Admin Navigation Header (Clean single-row bar on mobile & desktop) */}
@@ -1867,6 +1946,37 @@ export default function AdminDashboard() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </a>
+
+          {/* Light / Dark Mode Toggle Button (Mobile & Desktop) */}
+          <button
+            type="button"
+            onClick={toggleAdminTheme}
+            title={isDarkTheme ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label={isDarkTheme ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+              isDarkTheme
+                ? "bg-[#A9824F]/20 text-[#E6C28B] ring-1 ring-[#A9824F]/50 hover:bg-[#A9824F]/30"
+                : "bg-white/10 hover:bg-white/20 text-[#E4DED2]"
+            }`}
+          >
+            {isDarkTheme ? (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+          </button>
 
           {/* Notifications Bell Icon Button (Mobile & Desktop) */}
           <div className="relative">
@@ -2094,6 +2204,32 @@ export default function AdminDashboard() {
               <p className="px-3.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#A9824F]">
                 Storefront & Portal
               </p>
+              <button
+                type="button"
+                onClick={toggleAdminTheme}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm text-[#4A4642] hover:bg-[#E4DED2]/60 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  {isDarkTheme ? (
+                    <svg className="w-4 h-4 text-[#A9824F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4 text-[#8C847A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                  )}
+                  <span>{isDarkTheme ? "Light Mode" : "Dark Mode"}</span>
+                </div>
+                <span
+                  className={`w-9 h-5 rounded-full p-0.5 flex items-center transition-colors ${
+                    isDarkTheme ? "bg-[#6E1E2B] justify-end" : "bg-[#C9BFAE] justify-start"
+                  }`}
+                >
+                  <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
+                </span>
+              </button>
               <a
                 href="#"
                 onClick={() => {
@@ -3108,19 +3244,237 @@ export default function AdminDashboard() {
         <div className="space-y-6 animate-fade-in max-w-3xl">
           <div className="pb-4 border-b border-[#E4DED2]">
             <h2 className="font-display text-2xl font-bold text-[#201D1B]">Admin Settings</h2>
-            <p className="text-xs text-[#4A4642] mt-0.5">Operational configuration, payment accounts, and security preferences</p>
+            <p className="text-xs text-[#4A4642] mt-0.5">Operational configuration, appearance, payment accounts, and security preferences</p>
+          </div>
+
+          {/* APPEARANCE: LIGHT / DARK MODE */}
+          <div className="bg-[#FBF9F5] p-6 rounded-sm border border-[#E4DED2] shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-base font-bold text-[#201D1B]">Dashboard Appearance</h3>
+                <p className="text-xs text-[#4A4642] mt-0.5">
+                  Choose Light or Dark theme for the Admin Dashboard. Public storefront stays in brand light mode.
+                </p>
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#A9824F]/15 text-[#A9824F] border border-[#A9824F]/30">
+                {isDarkTheme ? "Dark Mode Active" : "Light Mode Active"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isDarkTheme) {
+                    setAdminThemeMode("light");
+                    showToast("Light mode enabled");
+                  }
+                }}
+                className={`p-3.5 rounded-sm border text-left transition-all cursor-pointer ${
+                  !isDarkTheme
+                    ? "border-[#6E1E2B] ring-1 ring-[#6E1E2B] bg-white"
+                    : "border-[#E4DED2] bg-white hover:border-[#A9824F]"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#201D1B]">
+                    <svg className="w-4 h-4 text-[#A9824F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <span>Warm Light</span>
+                  </span>
+                  {!isDarkTheme && (
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#6E1E2B]" />
+                  )}
+                </div>
+                <div className="h-9 rounded border border-[#E4DED2] p-1.5 flex gap-1.5" style={{ backgroundColor: "#F6F2EB" }}>
+                  <div className="w-1/4 rounded-sm" style={{ backgroundColor: "#2B1B1E" }} />
+                  <div className="flex-1 flex flex-col gap-1">
+                    <div className="h-2.5 rounded-sm" style={{ backgroundColor: "#FFFFFF" }} />
+                    <div className="h-2.5 w-2/3 rounded-sm" style={{ backgroundColor: "#6E1E2B" }} />
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isDarkTheme) {
+                    setAdminThemeMode("dark");
+                    showToast("Dark mode enabled");
+                  }
+                }}
+                className={`p-3.5 rounded-sm border text-left transition-all cursor-pointer ${
+                  isDarkTheme
+                    ? "border-[#A9824F] ring-1 ring-[#A9824F] bg-white"
+                    : "border-[#E4DED2] bg-white hover:border-[#A9824F]"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#201D1B]">
+                    <svg className="w-4 h-4 text-[#A9824F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                    <span>Espresso Dark</span>
+                  </span>
+                  {isDarkTheme && (
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#A9824F]" />
+                  )}
+                </div>
+                <div className="h-9 rounded border border-[#352F2B] p-1.5 flex gap-1.5" style={{ backgroundColor: "#141210" }}>
+                  <div className="w-1/4 rounded-sm" style={{ backgroundColor: "#21191B" }} />
+                  <div className="flex-1 flex flex-col gap-1">
+                    <div className="h-2.5 rounded-sm" style={{ backgroundColor: "#262220" }} />
+                    <div className="h-2.5 w-2/3 rounded-sm" style={{ backgroundColor: "#A9824F" }} />
+                  </div>
+                </div>
+              </button>
+            </div>
           </div>
 
           <div className="bg-[#FBF9F5] p-6 rounded-sm border border-[#E4DED2] shadow-sm space-y-4">
-            <h3 className="font-display text-base font-bold text-[#201D1B]">Bank Transfer Details (GTBank)</h3>
-            <p className="text-xs text-[#4A4642]">
-              Customers who choose "Direct Bank Transfer" at checkout see these instructions:
-            </p>
-            <div className="p-4 bg-white border border-[#E4DED2] rounded-sm font-mono text-xs space-y-1">
-              <p><span className="text-[#888]">Bank Name:</span> <strong>Guaranty Trust Bank (GTBank)</strong></p>
-              <p><span className="text-[#888]">Account Name:</span> <strong>The Platter House Catering Ltd</strong></p>
-              <p><span className="text-[#888]">Account Number:</span> <strong>0123456789</strong></p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-base font-bold text-[#201D1B]">Bank Transfer Details</h3>
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      isCustomBankDetails
+                        ? "bg-[#1B5E20]/15 text-[#1B5E20] border border-[#4CAF50]/30"
+                        : "bg-[#A9824F]/15 text-[#6E1E2B] border border-[#A9824F]/30"
+                    }`}
+                  >
+                    {isCustomBankDetails ? "Custom Account Active" : "Default Account"}
+                  </span>
+                </div>
+                <p className="text-xs text-[#4A4642] mt-1">
+                  Customers who choose &quot;Direct Bank Transfer&quot; at checkout see these instructions:
+                </p>
+              </div>
+
+              {!isEditingBank && (
+                <div className="flex items-center gap-2">
+                  {isCustomBankDetails && (
+                    <button
+                      type="button"
+                      onClick={handleResetBankDetails}
+                      className="text-xs px-3 py-1.5 rounded-sm border border-[#E4DED2] bg-white text-[#4A4642] hover:text-[#201D1B] hover:bg-[#F6F2EB] transition-colors cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBankForm({ ...bankDetails });
+                      setBankError(null);
+                      setIsEditingBank(true);
+                    }}
+                    className="text-xs px-3 py-1.5 rounded-sm bg-[#6E1E2B] text-white font-semibold hover:bg-[#561722] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                    <span>Edit Details</span>
+                  </button>
+                </div>
+              )}
             </div>
+
+            {bankSuccess && (
+              <div className="p-3 rounded bg-green-50 border border-green-200 text-green-700 text-xs flex items-center gap-2">
+                <span>✓</span>
+                <span>{bankSuccess}</span>
+              </div>
+            )}
+
+            {bankError && (
+              <div className="p-3 rounded bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <span>✕</span>
+                <span>{bankError}</span>
+              </div>
+            )}
+
+            {!isEditingBank ? (
+              <div className="p-4 bg-white border border-[#E4DED2] rounded-sm font-mono text-xs space-y-1.5">
+                <p><span className="text-[#888]">Bank Name:</span> <strong className="text-[#201D1B]">{bankDetails.bankName}</strong></p>
+                <p><span className="text-[#888]">Account Name:</span> <strong className="text-[#201D1B]">{bankDetails.accountName}</strong></p>
+                <p><span className="text-[#888]">Account Number:</span> <strong className="text-[#6E1E2B]">{bankDetails.accountNumber}</strong></p>
+              </div>
+            ) : (
+              <form onSubmit={handleSaveBankDetails} className="p-4 bg-white border border-[#E4DED2] rounded-sm space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#4A4642] mb-1">
+                      Bank Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={bankForm.bankName}
+                      onChange={(e) => setBankForm((prev) => ({ ...prev, bankName: e.target.value }))}
+                      placeholder="e.g. Guaranty Trust Bank (GTBank)"
+                      className="w-full px-3 py-2 text-xs rounded-sm border border-[#E4DED2] bg-[#FBF9F5] text-[#201D1B] focus:outline-none focus:border-[#6E1E2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#4A4642] mb-1">
+                      Account Number *
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      maxLength={16}
+                      value={bankForm.accountNumber}
+                      onChange={(e) =>
+                        setBankForm((prev) => ({
+                          ...prev,
+                          accountNumber: e.target.value.replace(/[^0-9]/g, ""),
+                        }))
+                      }
+                      placeholder="e.g. 0123456789"
+                      className="w-full px-3 py-2 text-xs font-mono rounded-sm border border-[#E4DED2] bg-[#FBF9F5] text-[#201D1B] focus:outline-none focus:border-[#6E1E2B]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#4A4642] mb-1">
+                    Account Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={bankForm.accountName}
+                    onChange={(e) => setBankForm((prev) => ({ ...prev, accountName: e.target.value }))}
+                    placeholder="e.g. The Platter House Catering Services"
+                    className="w-full px-3 py-2 text-xs rounded-sm border border-[#E4DED2] bg-[#FBF9F5] text-[#201D1B] focus:outline-none focus:border-[#6E1E2B]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#E4DED2]/60">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditingBank(false);
+                      setBankError(null);
+                      setBankForm({ ...bankDetails });
+                    }}
+                    className="text-xs px-3.5 py-2 rounded-sm border border-[#E4DED2] bg-white text-[#4A4642] hover:bg-[#F6F2EB] transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="text-xs px-4 py-2 rounded-sm bg-[#6E1E2B] text-white font-semibold hover:bg-[#561722] transition-colors shadow-sm cursor-pointer"
+                  >
+                    Save Bank Details
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
 
           {/* VENDOR SECURITY & ACCESS CONTROL PANEL */}

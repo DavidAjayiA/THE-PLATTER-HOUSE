@@ -21,6 +21,179 @@ html, body {
 }
 
 /* ==========================================================================
+   Admin Dashboard Dark Mode (Scoped strictly to AdminDashboard root)
+   Excludes #printable-ticket so thermal paper receipts stay crisp white
+   and excludes circular brand logos (img.bg-white).
+   ========================================================================== */
+
+.admin-theme-dark {
+  background-color: #141210 !important;
+  color: #F4EFE6 !important;
+  color-scheme: dark;
+}
+
+.admin-theme-dark header {
+  background-color: #181513 !important;
+  border-color: #2E2925 !important;
+}
+
+/* Core surfaces */
+.admin-theme-dark .bg-\[\#F6F2EB\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#F6F2EB\]\/70:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: #141210 !important;
+}
+
+.admin-theme-dark .bg-\[\#FBF9F5\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#FFFDF9\]:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: #1D1A18 !important;
+}
+
+.admin-theme-dark .bg-white:not(img):not(#printable-ticket):not(#printable-ticket *) {
+  background-color: #262220 !important;
+}
+
+.admin-theme-dark .bg-\[\#F3EDE2\]\/60:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#F3EDE2\]:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: #25211E !important;
+}
+
+.admin-theme-dark .bg-\[\#E4DED2\]:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: #322C28 !important;
+}
+
+.admin-theme-dark .bg-\[\#E4DED2\]\/50:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#E4DED2\]\/30:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#E4DED2\]\/60:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(53, 47, 43, 0.55) !important;
+}
+
+/* Hover rows & subtle interactive surfaces */
+.admin-theme-dark .hover\:bg-white\/60:hover:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .hover\:bg-\[\#E4DED2\]\/30:hover:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .hover\:bg-\[\#E4DED2\]\/50:hover:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .hover\:bg-\[\#E4DED2\]\/60:hover:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .hover\:bg-\[\#F6F2EB\]:hover:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Borders & Dividers */
+.admin-theme-dark .border-\[\#E4DED2\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .border-\[\#E4DED2\]\/60:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .border-\[\#201D1B\]\/30:not(#printable-ticket):not(#printable-ticket *) {
+  border-color: #352F2B !important;
+}
+
+.admin-theme-dark .divide-\[\#E4DED2\] > :not([hidden]) ~ :not([hidden]),
+.admin-theme-dark .divide-\[\#E4DED2\]\/60 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #302B27 !important;
+}
+
+/* Typography */
+.admin-theme-dark .text-\[\#201D1B\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #F4EFE6 !important;
+}
+
+.admin-theme-dark .text-\[\#4A4642\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#5D4037\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #B5ACA0 !important;
+}
+
+.admin-theme-dark .text-\[\#888\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#8C847A\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #9A9186 !important;
+}
+
+/* Lift dark burgundy text to readable luxe rose-crimson on dark surfaces */
+.admin-theme-dark .text-\[\#6E1E2B\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #F08A9B !important;
+}
+
+.admin-theme-dark .text-\[\#A9824F\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#8B6528\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #D4AE75 !important;
+}
+
+/* Soft tinted status alerts & badges on dark surfaces */
+.admin-theme-dark .bg-emerald-100:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-emerald-50:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-green-50:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#F0FDF4\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#DCFCE7\]:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  color: #6EE7B7 !important;
+}
+
+.admin-theme-dark .text-emerald-800:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-emerald-700:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-green-700:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#2E7D32\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#1B5E20\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#15803D\]:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#166534\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #6EE7B7 !important;
+}
+
+.admin-theme-dark .bg-amber-100:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-amber-50:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-\[\#FFF8E1\]:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #FCD34D !important;
+}
+
+.admin-theme-dark .text-amber-800:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-\[\#E65100\]:not(#printable-ticket):not(#printable-ticket *) {
+  color: #FCD34D !important;
+}
+
+.admin-theme-dark .bg-blue-100:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+  color: #93C5FD !important;
+}
+
+.admin-theme-dark .bg-purple-100:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(168, 85, 247, 0.18) !important;
+  color: #D8B4FE !important;
+}
+
+.admin-theme-dark .bg-indigo-100:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(99, 102, 241, 0.18) !important;
+  color: #A5B4FC !important;
+}
+
+.admin-theme-dark .bg-red-50:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .bg-red-100:not(#printable-ticket):not(#printable-ticket *) {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #FCA5A5 !important;
+}
+
+.admin-theme-dark .text-red-600:not(#printable-ticket):not(#printable-ticket *),
+.admin-theme-dark .text-red-700:not(#printable-ticket):not(#printable-ticket *) {
+  color: #FCA5A5 !important;
+}
+
+/* Inputs & placeholders inside dark admin */
+.admin-theme-dark input:not([type="checkbox"]):not([type="radio"]):not(#printable-ticket *),
+.admin-theme-dark textarea:not(#printable-ticket *),
+.admin-theme-dark select:not(#printable-ticket *) {
+  background-color: #262220 !important;
+  border-color: #3C3530 !important;
+  color: #F4EFE6 !important;
+}
+
+.admin-theme-dark input::placeholder,
+.admin-theme-dark textarea::placeholder {
+  color: #7E756B !important;
+}
+
+/* Keep the toggle thumb pure white */
+.admin-theme-dark .bg-white.rounded-full.w-4.h-4 {
+  background-color: #FFFFFF !important;
+}
+
+/* ==========================================================================
    Thermal Receipt Dispenser Animation & Print Styles
    ========================================================================== */
 

@@ -37,6 +37,46 @@ export const BANK_DETAILS = {
   accountName: "The Platter House Catering Services",
 };
 
+export const BANK_DETAILS_STORAGE_KEY = "tph_bank_details";
+
+export function getBankDetails() {
+  try {
+    const saved = localStorage.getItem(BANK_DETAILS_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.bankName && parsed.accountName && parsed.accountNumber) {
+        return {
+          bankName: String(parsed.bankName).trim(),
+          accountName: String(parsed.accountName).trim(),
+          accountNumber: String(parsed.accountNumber).trim(),
+        };
+      }
+    }
+  } catch {}
+  return { ...BANK_DETAILS };
+}
+
+export function saveBankDetails(details) {
+  const normalized = {
+    bankName: String(details.bankName || "").trim(),
+    accountName: String(details.accountName || "").trim(),
+    accountNumber: String(details.accountNumber || "").trim(),
+  };
+  try {
+    localStorage.setItem(BANK_DETAILS_STORAGE_KEY, JSON.stringify(normalized));
+    window.dispatchEvent(new CustomEvent("tph_bank_details_updated", { detail: normalized }));
+  } catch {}
+  return normalized;
+}
+
+export function resetBankDetails() {
+  try {
+    localStorage.removeItem(BANK_DETAILS_STORAGE_KEY);
+    window.dispatchEvent(new CustomEvent("tph_bank_details_updated", { detail: { ...BANK_DETAILS } }));
+  } catch {}
+  return { ...BANK_DETAILS };
+}
+
 // Vendor Security Access PIN (Default baseline code: 0000)
 export const ADMIN_PIN = "0000";
 

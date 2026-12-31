@@ -178,8 +178,9 @@ export function subscribeToSupabaseOrders(onOrderChange) {
   if (!supabase) return () => {};
 
   try {
+    const channelName = `realtime-orders-${Math.random().toString(36).slice(2, 8)}`;
     const channel = supabase
-      .channel("realtime-orders-feed")
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },
@@ -343,25 +344,73 @@ export function subscribeToSupabaseProducts(onProductChange) {
  * HELPER: Mapper from DB row to App Model
  * ============================================================================== */
 function mapOrderRowToApp(row) {
+  const rawOrderStatus = (row.order_status || "confirmed").toLowerCase();
+  const rawPaymentStatus = (row.payment_status || "paid").toLowerCase();
+  const isPaid = rawPaymentStatus === "paid";
+
+  const STAGE_MAP = {
+    pending: { label: "Pending Payment", index: 0 },
+    confirmed: { label: "Confirmed", index: 0 },
+    preparing: { label: "Preparing", index: 1 },
+    out_for_delivery: { label: "Out for Delivery", index: 2 },
+    delivered: { label: "Delivered", index: 3 },
+  };
+  const stageMeta = STAGE_MAP[rawOrderStatus] || STAGE_MAP.confirmed;
+
+  const paymentLabel = isPaid
+    ? "Paid"
+    : rawPaymentStatus === "pending_transfer"
+    ? "Pending Transfer"
+    : "Unpaid";
+
+  const statusLabel =
+    !isPaid && rawOrderStatus === "pending"
+      ? "Pending Payment"
+      : !isPaid && rawPaymentStatus === "pending_transfer" && rawOrderStatus === "confirmed"
+      ? "Pending Transfer Verification"
+      : stageMeta.label;
+
+  const placedOn = row.created_at
+    ? new Date(row.created_at).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
+  const fulfillmentRaw = row.fulfillment_type || "delivery";
+  const fulfillment =
+    fulfillmentRaw.toLowerCase() === "pickup" ? "Pickup" : "Delivery";
+
+  const totalAmount = Number(row.total_amount) || 0;
+
   return {
     id: row.id,
     orderNumber: row.order_number,
     createdAt: row.created_at,
+    placedOn,
     customerName: row.customer_name,
     phone: row.phone,
     email: row.email || "",
-    fulfillmentType: row.fulfillment_type || "delivery",
+    fulfillmentType: fulfillmentRaw,
+    fulfillment,
     address: row.address || "",
     preferredDate: row.preferred_date || "",
     notes: row.notes || "",
     items: row.items || [],
     subtotal: Number(row.subtotal) || 0,
     deliveryFee: Number(row.delivery_fee) || 0,
-    totalAmount: Number(row.total_amount) || 0,
+    totalAmount,
+    total: totalAmount,
     paymentMethod: row.payment_method || "paystack",
-    paymentStatus: row.payment_status || "paid",
+    paymentStatus: paymentLabel,
+    isPaid,
     paymentReference: row.payment_reference || "",
-    orderStatus: row.order_status || "confirmed",
+    orderStatus: rawOrderStatus,
+    status: statusLabel,
+    currentStageIndex: stageMeta.index,
     statusHistory: row.status_history || [],
     receiptImage:
       row.receipt_image ||

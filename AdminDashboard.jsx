@@ -979,8 +979,8 @@ export default function AdminDashboard() {
       console.error(e);
     }
 
-    // Sync status change to Supabase cloud database
-    const STAGE_KEYS = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered"];
+    // Sync status change to Supabase cloud database (0: confirmed, 1: preparing, 2: out_for_delivery, 3: delivered)
+    const STAGE_KEYS = ["confirmed", "preparing", "out_for_delivery", "delivered"];
     const stageKey = STAGE_KEYS[newStageIndex] || "confirmed";
     updateSupabaseOrderStatus(orderNumber, stageKey).catch(() => {});
 
@@ -1014,7 +1014,7 @@ export default function AdminDashboard() {
           isPaid: true,
           paymentStatus: "Paid",
           status: "Confirmed",
-          currentStageIndex: 1, // Advance tracking to Stage 1: Order Confirmed
+          currentStageIndex: 0, // Stage 0: Order Confirmed
           paidAt: verifiedTimestamp,
           verifiedByVendor: true,
         };
@@ -1038,8 +1038,8 @@ export default function AdminDashboard() {
       console.error(e);
     }
 
-    // Sync to Supabase cloud database
-    updateSupabaseOrderStatus(orderNumber, "confirmed").catch(() => {});
+    // Sync to Supabase cloud database (mark both order_status and payment_status as paid)
+    updateSupabaseOrderStatus(orderNumber, "confirmed", { payment_status: "paid" }).catch(() => {});
 
     // Add Live Notification to vendor stream
     const newNotif = {

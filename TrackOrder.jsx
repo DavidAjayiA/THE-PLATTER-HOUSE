@@ -72,11 +72,12 @@ export default function TrackOrderPage() {
     }
   }, [lastOrder]);
 
-  // Real-time live tracking updates from Supabase
+  // Real-time live tracking updates from Supabase (no page refresh required)
   useEffect(() => {
     if (!activeOrder?.orderNumber) return;
+    const targetNum = activeOrder.orderNumber.trim().toUpperCase();
     const unsubscribe = subscribeToSupabaseOrders(({ order }) => {
-      if (order && order.orderNumber === activeOrder.orderNumber) {
+      if (order && order.orderNumber?.trim().toUpperCase() === targetNum) {
         setActiveOrder((prev) => ({ ...prev, ...order }));
       }
     });
@@ -219,13 +220,13 @@ export default function TrackOrderPage() {
                 else if (currentOrder.orderStatus === "preparing") currentStage = 1;
                 else currentStage = 0;
               } else if (currentOrder.currentStageIndex !== undefined) {
-                currentStage = Math.max(0, Math.min(3, currentOrder.currentStageIndex === 0 ? 0 : currentOrder.currentStageIndex - 1));
+                currentStage = Math.max(0, Math.min(3, currentOrder.currentStageIndex));
               }
               return (
                 <>
                   <div className="flex flex-wrap justify-between items-baseline gap-2 mb-8">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-display text-xl">Order {currentOrder.orderNumber}</h2>
                         {currentOrder.isPaid ? (
                           <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-[#2E7D32]/10 text-[#2E7D32]">
@@ -236,6 +237,10 @@ export default function TrackOrderPage() {
                             {currentOrder.status || "Pending Payment"}
                           </span>
                         )}
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Live Sync
+                        </span>
                       </div>
                       {currentOrder.customerName && (
                         <p className="text-xs text-[#A9824F] mt-0.5">Customer: {currentOrder.customerName}</p>

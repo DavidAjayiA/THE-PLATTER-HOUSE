@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
+import App
+ from './App.jsx'
 import { CartProvider } from './CartContext.jsx'
 import { MenuProvider } from './MenuContext.jsx'
 import './index.css'
